@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Links - Contele Teams</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blue-primary: #0052CC;
+            --blue-secondary: #003380;
+            --blue-light: #E6F0FF;
+            --text-dark: #2D3748;
+            --text-gray: #4A5568;
+            --bg-page: #F8FAFC; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--blue-light) 100%);
+        }
+
+        /* Logo Canto Superior Direito */
+        .logo-top-right {
+            position: absolute;
+            top: 40px;
+            right: 60px;
+            width: 160px;
+            z-index: 10;
+        }
+
+        /* Telas (Central e Apresentações) na mesma página */
+        .view {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #apresentacoes { display: none; }
+        #apresentacoes:target { display: flex; }
+        #apresentacoes:target ~ #central { display: none; }
+
+        /* Botão Voltar Canto Superior Esquerdo */
+        .back-link {
+            position: absolute;
+            top: 48px;
+            left: 60px;
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid var(--blue-light);
+            border-radius: 12px;
+            color: var(--blue-secondary);
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            border-color: var(--blue-primary);
+            color: var(--blue-primary);
+            transform: translateX(-4px);
+        }
+
+        /* Container Principal */
+        .link-tree-container {
+            width: 100%;
+            max-width: 1240px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        /* Cabeçalho */
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-section i {
+            font-size: 56px;
+            color: var(--blue-primary);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--blue-secondary);
+            font-size: 42px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        p {
+            font-size: 20px;
+            line-height: 1.5;
+            color: var(--text-gray);
+        }
+
+        /* Card ímpar final centralizado */
+        .link-card:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            justify-self: center;
+            width: calc(50% - 12px);
+        }
+
+        /* Estilo dos Links (Cards) */
+        .link-card {
+            background: white;
+            border-radius: 16px;
+            padding: 26px 30px;
+            border: 2px solid var(--blue-light);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 6px;
+            background-color: var(--blue-light);
+            transition: all 0.3s ease;
+        }
+
+        /* Efeito de Hover */
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 82, 204, 0.1);
+            border-color: var(--blue-primary);
+        }
+
+        .link-card:hover::before {
+            background-color: var(--blue-primary);
+        }
+
+        .link-card:hover .link-icon {
+            color: var(--blue-primary);
+            transform: scale(1.1);
+        }
+
+        /* Ícone dentro do Card */
+        .link-icon {
+            font-size: 40px;
+            color: var(--text-gray);
+            transition: all 0.3s ease;
+            width: 50px;
+            text-align: center;
+        }
+
+        /* Textos dentro do Card */
+        .link-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .link-title {
+            color: var(--blue-secondary);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .link-subtitle {
+            color: var(--text-gray);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        /* Ícone de Seta (Indicador visual de clique) */
+        .link-arrow {
+            font-size: 24px;
+            color: var(--blue-light);
+            transition: all 0.3s ease;
+        }
+
+        .link-card:hover .link-arrow {
+            color: var(--blue-primary);
+            transform: translateX(5px);
+        }
+
+        /* Responsividade para telas menores */
+        @media (max-width: 768px) {
+            body { height: auto; min-height: 100vh; overflow: auto; justify-content: flex-start; padding: 40px 20px; }
+            .logo-top-right {
+                position: static;
+                margin-bottom: 30px;
+                display: block;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .back-link {
+                position: static;
+                align-self: flex-start;
+                margin-bottom: 24px;
+            }
+            h1 { font-size: 32px; }
+            .link-tree-container { grid-template-columns: 1fr; gap: 16px; }
+            .header-section { margin-bottom: 28px; }
+            .link-card:last-child:nth-child(odd) { width: 100%; }
+            .link-card { padding: 20px; flex-direction: column; text-align: center; }
+            .link-card::before { width: 100%; height: 6px; left: 0; top: 0; }
+            .link-arrow { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <img src="https://i.ibb.co/Y7nSVRPw/oie-transparent.png" alt="Contele Teams Logo" class="logo-top-right">
+
+    <!-- Tela: Apresentações (abre pelo card "Apresentações - API, Automações e Dashboards") -->
+    <section id="apresentacoes" class="view">
+
+        <a href="#" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Central de Links
+        </a>
+
+        <div class="header-section">
+            <i class="fa-solid fa-display"></i>
+            <h1>Apresentações Comerciais - Projetos</h1>
+            <p>API, Automações e Dashboards Personalizados do Contele Teams.</p>
+        </div>
+
+        <div class="link-tree-container">
+
+            <a href="https://produto-teams.github.io/API/" target="_blank" class="link-card">
+                <div class="link-icon">
+                    <i class="fa-solid fa-plug"></i>
+                </div>
+                <div class="link-content">
+                    <span class="link-title">Apresentação Comercial da API</span>
+                    <span class="link-subtitle">Guia visual para integração e escopo de projetos.</span>
+                </div>
+                <div class="link-arrow">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </a>
+
+            <a href="https://produto-teams.github.io/automacoes/" target="_blank" class="link-card">
+                <div class="link-icon">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+                <div class="link-content">
+                    <span class="link-title">Apresentação Comercial de Automações</span>
+                    <span class="link-subtitle">Fluxos automáticos para otimizar a operação do cliente.</span>
+                </div>
+                <div class="link-arrow">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </a>
+
+            <a href="https://produto-teams.github.io/dashboards/" target="_blank" class="link-card">
+                <div class="link-icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div class="link-content">
+                    <span class="link-title">Apresentação Comercial de Dashboards Personalizados</span>
+                    <span class="link-subtitle">Indicadores e painéis sob medida para a gestão do cliente.</span>
+                </div>
+                <div class="link-arrow">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Tela: Central de Links -->
+    <section id="central" class="view">
+
+    <div class="header-section">
+        <i class="fa-solid fa-headset"></i>
+        <h1>Central de Links</h1>
+        <p>Acesso rápido aos guias, documentações e materiais importantes da equipe.</p>
+    </div>
+
+    <div class="link-tree-container">
+        
+        <a href="https://produto-teams.github.io/apresentacao/" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Apresentação Comercial</span>
+                <span class="link-subtitle">Material de apoio para vendas e apresentação do produto.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+        
+        <a href="#apresentacoes" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-display"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Apresentações - API, Automações e Dashboards</span>
+                <span class="link-subtitle">Materiais comerciais de API, Automações e Dashboards Personalizados.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+        <a href="https://produto-teams.github.io/API-document/" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-code"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Documentação Técnica da API</span>
+                <span class="link-subtitle">Endpoints, métodos, parâmetros e Swagger.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+        <a href="https://produto-teams.github.io/calculadora-proposta" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-calculator"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Calculadora e Gerador de Propostas</span>
+                <span class="link-subtitle">Ferramenta para cálculo e formatação de propostas comerciais.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+        <a href="https://produto-teams.github.io/treinamento-onboarding/" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Onboarding &amp; Treinamentos Internos</span>
+                <span class="link-subtitle">Integração de novos colaboradores e capacitação da equipe.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+        <a href="https://produto-teams.github.io/projetos/" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-puzzle-piece"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Projetos Personalizados</span>
+                <span class="link-subtitle">Acervo de projetos sob medida já desenvolvidos para clientes.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+        <a href="https://produto-teams.github.io/novidades-conteleteams/#1" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-route"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Roadmap 2027</span>
+                <span class="link-subtitle">Novidades e evoluções planejadas para o Contele Teams.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+        <a href="https://script.google.com/a/macros/contele.com.br/s/AKfycbxX8trjMbCBI7MNaC9-JxmXtbH194mKPX7tNGbwAKisgfGl5iFprn5owYXOBHMr7blVcw/exec" target="_blank" class="link-card">
+            <div class="link-icon">
+                <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div class="link-content">
+                <span class="link-title">Mapa Contele Teams</span>
+                <span class="link-subtitle">Clientes e oportunidades por módulo, segmento e equipe.</span>
+            </div>
+            <div class="link-arrow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+
+    </div>
+
+    </section>
+
+</body>
+</html>
